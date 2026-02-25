@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SALA – My Subjects</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="sala.css">
+    <script src="sala-app.js"></script>
+    <style>
+        /* Page Specific Styles */
+        .subject-header {
+            background: linear-gradient(135deg, var(--navy), var(--navy-mid));
+            color: white;
+            padding: 32px;
+            border-radius: 20px;
+            margin-bottom: 32px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(15, 21, 53, 0.15);
+        }
+        
+        .subject-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 24px;
+        }
+
+        .subject-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .subject-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.08);
+            border-color: var(--blue);
+        }
+
+        .subject-cover {
+            height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            position: relative;
+        }
+
+        .subject-badge {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: rgba(0, 0, 0, 0.6);
+            color: white;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 6px;
+            backdrop-filter: blur(4px);
+        }
+
+        .subject-body {
+            padding: 20px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .subject-title {
+            font-family: var(--font-display);
+            font-size: 17px;
+            font-weight: 700;
+            color: var(--navy);
+            margin-bottom: 4px;
+            line-height: 1.4;
+        }
+
+        .subject-meta {
+            font-size: 13px;
+            color: var(--muted);
+            margin-bottom: 16px;
+        }
+
+        .progress-container {
+            margin-top: auto;
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text2);
+            margin-bottom: 6px;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: var(--surface2);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 10px;
+            transition: width 1s ease;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 21, 53, 0.7);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-overlay.open {
+            display: flex;
+            animation: fadeIn 0.2s ease-out;
+        }
+
+        .modal-box {
+            background: var(--card);
+            width: 90%;
+            max-width: 500px;
+            max-height: 85vh;
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            animation: slideUp 0.3s ease-out;
+        }
+        .modal-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title h3 {
+            font-family: var(--font-display);
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--navy);
+        }
+
+        .modal-close {
+            background: var(--surface2);
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            color: var(--text2);
+            transition: 0.2s;
+        }
+
+        .modal-close:hover {
+            background: rgba(255, 77, 109, 0.1);
+            color: var(--red);
+        }
+
+        .resource-list {
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .resource-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            margin-bottom: 12px;
+            transition: 0.2s;
+            cursor: pointer;
+        }
+
+        .resource-item:hover {
+            border-color: var(--blue);
+            background: var(--surface);
+        }
+
+        .resource-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: rgba(61, 90, 254, 0.1);
+            color: var(--blue);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    </style>
+</head>
+<body>
+<div class="sidebar-overlay" onclick="toggleSidebar()"></div>
+<div class="sidebar">
+    <div class="sidebar-brand">
+        <div class="brand-icon">🎓</div>
+        <div class="brand-text"><h2>SALA</h2><p>Adaptive Learning</p></div>
+    </div>
+    <div class="sidebar-user">
+        <div class="user-ava">IM</div>
+        <div class="user-info"><strong>Ian Muriithi</strong><span>Student · Year 3</span></div>
+    </div>
+    <nav class="sidebar-nav">
+        <div class="nav-section-label">Main Menu</div>
+        <div class="nav-item" onclick="location.href='dashboard.html'"><span class="nav-icon">📊</span><span>Dashboard</span></div>
+        <div class="nav-item active"><span class="nav-icon">📚</span><span>My Subjects</span></div>
+        <div class="nav-item" onclick="location.href='quiz.html'"><span class="nav-icon">🧠</span><span>Take a Quiz</span></div>
+        <div class="nav-item" onclick="location.href='recommendations.html'"><span class="nav-icon">✨</span><span>AI Recommendations</span></div>
+        <div class="nav-item" onclick="location.href='analytics.html'"><span class="nav-icon">📈</span><span>Analytics</span></div>
+        <div class="nav-section-label">Admin</div>
+        <div class="nav-item" onclick="location.href='admin.html'"><span class="nav-icon">⚙️</span><span>Admin Panel</span></div>
+    </nav>
+    <div class="sidebar-footer">
+        <button class="logout-btn" onclick="location.href='login.html'"><span>🚪</span><span>Logout</span></button>
+    </div>
+</div>
+
+<div class="topbar">
+    <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+    <span class="topbar-title">My Subjects</span>
+    <span class="topbar-sub">/ Enrolled Units</span>
+    <div class="topbar-spacer"></div>
+    <button class="topbar-icon-btn">🔔</button>
+</div>
+
+<div class="main-wrap">
+    <div class="page-body">
+        
+        <div class="subject-header">
+            <h1 style="font-family: var(--font-display); font-size: 24px; font-weight: 800; margin-bottom: 8px;">Current Semester Units</h1>
+            <p style="opacity: 0.9; max-width: 600px; font-size: 14px;">
+                Access your learning materials, track your mastery of each topic, and view your progress for the current academic session.
+            </p>
+        </div>
+
+        <div class="subject-grid" id="subjectGrid">
+            </div>
+
+    </div>
+</div>
+
+<div class="modal-overlay" id="resourceModal">
+    <div class="modal-box">
+        <div class="modal-header">
+            <div class="modal-title">
+                <h3 id="modalSubjectTitle">Subject Resources</h3>
+                <p id="modalSubjectCode" style="font-size: 12px; color: var(--muted); margin-top: 2px;">ICS 000</p>
+            </div>
+            <button class="modal-close" onclick="closeModal()">✕</button>
+        </div>
+        <div class="resource-list" id="resourceList">
+            </div>
+    </div>
+</div>
+
+<script>
+    // 1. DATA: The list of subjects
+    const subjectsData = [
+        { code: 'ICS 3102', title: 'Data Structures & Algorithms', progress: 45, icon: '🌳', color: '#ff4d6d', topics: 12, completed: 5 },
+        { code: 'ICS 3104', title: 'Object Oriented Programming', progress: 78, icon: '🧩', color: '#06d6a0', topics: 15, completed: 12 },
+        { code: 'ICS 3201', title: 'Database Management Systems', progress: 62, icon: '🗄️', color: '#3d5afe', topics: 10, completed: 6 },
+        { code: 'ICS 3203', title: 'Computer Networks', progress: 85, icon: '🌐', color: '#00bfa6', topics: 14, completed: 12 },
+        { code: 'ICS 3205', title: 'Operating Systems', progress: 30, icon: '💾', color: '#ffb703', topics: 18, completed: 5 },
+        { code: 'ICS 4101', title: 'Artificial Intelligence', progress: 15, icon: '🤖', color: '#7c4dff', topics: 20, completed: 3 }
+    ];
+
+    // 2. DATA: Mock resources for the modal
+    const mockFiles = [
+        { name: 'Lecture 1: Introduction', type: 'PDF', size: '2.4 MB', icon: '📄' },
+        { name: 'Chapter 2: Core Concepts', type: 'PPT', size: '5.1 MB', icon: '📊' },
+        { name: 'Lab Exercise 1', type: 'DOC', size: '1.2 MB', icon: '📝' },
+        { name: 'Video: Deep Dive', type: 'MP4', size: '45 MB', icon: '🎥' }
+    ];
+
+    // 3. RENDER: Run this when the page loads
+    document.addEventListener('DOMContentLoaded', () => {
+        const grid = document.getElementById('subjectGrid');
+        
+        // Loop through data and create HTML cards
+        grid.innerHTML = subjectsData.map((s, index) => 
+            <div class="subject-card">
+                <div class="subject-cover" style="background: linear-gradient(135deg, ${s.color}22, var(--card)); color: ${s.color}">
+                    ${s.icon}
+                    <div class="subject-badge">${s.code}</div>
+                </div>
+                <div class="subject-body">
+                    <div class="subject-title">${s.title}</div>
+                    <div class="subject-meta">${s.topics} Topics · ${s.completed} Completed</div>
+                    
+                    <div class="progress-container">
+                        <div class="progress-label">
+                            <span>Mastery</span>
+                            <span style="color: ${s.color}">${s.progress}%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${s.progress}%; background: ${s.color}"></div>
+                        </div>
+                    </div>
+
+                    <div class="card-actions">
+                        <button class="btn btn-sm btn-secondary" style="flex:1" onclick="openModal(${index})">
+                            Resources
+                        </button>
+                        <button class="btn btn-sm" style="flex:1; background: ${s.color}15; color: ${s.color}; border: 1px solid ${s.color}30" onclick="window.location.href='quiz.html'">
+                            Take Quiz
+                        </button>
+                    </div>
+                </div>
+            </div>
+        ).join('');
+    });
+    // 4. FUNCTIONS: Open and Close Modal
+    function openModal(index) {
+        const subject = subjectsData[index];
+        
+        // Populate Modal Headers
+        document.getElementById('modalSubjectTitle').innerText = subject.title;
+        document.getElementById('modalSubjectCode').innerText = subject.code;
+        
+        // Generate Files List
+        const list = document.getElementById('resourceList');
+        list.innerHTML = mockFiles.map(file => 
+            <div class="resource-item">
+                <div class="resource-icon">${file.icon}</div>
+                <div style="flex: 1">
+                    <div style="font-weight: 600; font-size: 14px; color: var(--navy)">${file.name}</div>
+                    <div style="font-size: 12px; color: var(--muted)">${file.type} · ${file.size}</div>
+                </div>
+                <div style="font-size: 20px; color: var(--blue); opacity: 0.5">⬇</div>
+            </div>
+        ).join('');
+
+        // Show Modal
+        document.getElementById('resourceModal').classList.add('open');
+    }
+
+    function closeModal() {
+        document.getElementById('resourceModal').classList.remove('open');
+    }
+
+    // Close modal if clicking outside the box
+    window.onclick = function(event) {
+        const modal = document.getElementById('resourceModal');
+        if (event.target === modal) {
+            closeModal();
+        }
+    }
+</script>
+
+</body>
+</html>

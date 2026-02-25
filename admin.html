@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SALA – Admin Panel</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="sala.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="sala-app.js" defer></script>
+<style>
+/* Add the Hamburger Toggle for Mobile */
+@media (max-width: 768px) {
+    .menu-toggle { display: block !important; background:none; border:none; font-size:24px; cursor:pointer; color:var(--navy); margin-right:15px; }
+    .sidebar { transform: translateX(-100%); transition: transform 0.3s ease; }
+    .sidebar.open { transform: translateX(0); display: flex !important; width: 260px; z-index: 1000; }
+    .sidebar-overlay.active { display: block; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 900; }
+}
+.menu-toggle { display: none; }
+
+.admin-tabs-bar{display:flex;gap:4px;background:var(--card);border-radius:var(--r-md);padding:6px;border:1.5px solid var(--border);margin-bottom:24px;width:fit-content}
+.admin-tab{padding:9px 20px;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer;color:var(--muted);border:none;background:none;font-family:var(--font-body);transition:all .18s;display:flex;align-items:center;gap:7px}
+.admin-tab.active{background:linear-gradient(135deg,var(--blue),var(--blue-soft));color:#fff;box-shadow:0 4px 12px rgba(61,90,254,.25)}
+
+.admin-section{display:none}
+.admin-section.active{display:block}
+
+/* Alert bar */
+.alert-bar{display:flex;align-items:center;gap:12px;padding:14px 18px;border-radius:var(--r-md);margin-bottom:24px;font-size:13.5px;font-weight:500}
+.alert-warn{background:rgba(255,183,3,.08);border:1.5px solid rgba(255,183,3,.2);color:#7a5a00}
+
+/* Modal and Content Styles */
+.modal-backdrop{position:fixed;inset:0;background:rgba(15,21,53,.55);backdrop-filter:blur(4px);z-index:1500;display:none;align-items:center;justify-content:center}
+.modal-backdrop.open{display:flex}
+.modal{background:var(--card);border-radius:var(--r-xl);padding:32px;width:100%;max-width:540px;box-shadow:0 24px 80px rgba(15,21,53,.25)}
+</style>
+</head>
+<body>
+
+<div class="sidebar-overlay" onclick="toggleSidebar()"></div>
+
+<div class="sidebar" id="sidebar">
+  <div class="sidebar-brand"><div class="brand-icon">🎓</div><div class="brand-text"><h2>SALA</h2><p>Adaptive Learning</p></div></div>
+  <div class="sidebar-user">
+    <div class="user-ava" id="adminInitials">AD</div>
+    <div class="user-info"><strong id="adminName">Administrator</strong><span id="adminRole">System Admin</span></div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Academic</div>
+    <div class="nav-item" onclick="location.href='dashboard.html'"><span class="nav-icon">📊</span><span>Student Dashboard</span></div>
+    <div class="nav-section-label">Management</div>
+    <div class="nav-item active"><span class="nav-icon">⚙️</span><span>Admin Panel</span></div>
+    <div class="nav-item" onclick="switchTab('students')"><span class="nav-icon">👥</span><span>Students List</span></div>
+    <div class="nav-item" onclick="switchTab('content')"><span class="nav-icon">📚</span><span>Question Bank</span></div>
+  </nav>
+  <div class="sidebar-footer"><button class="logout-btn" onclick="handleLogout()"><span>🚪</span><span>Logout</span></button></div>
+</div>
+
+<div class="topbar">
+  <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+  <span class="topbar-title">Admin Panel</span>
+  <div class="topbar-spacer"></div>
+  <button class="btn btn-primary btn-sm" onclick="openModal('addContentModal')">+ Add Topic</button>
+</div>
+
+<div class="main-wrap">
+<div class="page-body">
+
+  <div class="page-header">
+    <h1>⚙️ System Administration</h1>
+    <p>Monitor student performance and manage adaptive learning content.</p>
+  </div>
+  <div class="alert-bar alert-warn">
+    ⚠️ <strong>Alert:</strong> Several students are currently performing below the 50% threshold. <a href="#" onclick="switchTab('students')" style="color:var(--amber); font-weight:700; margin-left:10px">Review Risk List →</a>
+  </div>
+
+  <div class="admin-tabs-bar">
+    <button class="admin-tab active" onclick="switchTab('overview')" id="tab-overview">📊 Overview</button>
+    <button class="admin-tab" onclick="switchTab('students')" id="tab-students">👥 Students</button>
+    <button class="admin-tab" onclick="switchTab('content')" id="tab-content">📚 Content</button>
+  </div>
+
+  <div class="admin-section active" id="sec-overview">
+    <div class="grid-2 mb-24">
+        <div class="card">
+            <div class="card-title">Class Average Score Trend</div>
+            <canvas id="classChart" height="200"></canvas>
+        </div>
+        <div class="card">
+            <div class="card-title">Daily Quiz Engagement</div>
+            <canvas id="activityChart" height="200"></canvas>
+        </div>
+    </div>
+    <div class="card">
+        <div class="card-title">Recent Low Performance Alerts</div>
+        <table class="data-table">
+            <thead><tr><th>Student</th><th>Topic</th><th>Last Score</th><th>Action</th></tr></thead>
+            <tbody id="riskSummaryTable"></tbody>
+        </table>
+    </div>
+  </div>
+
+  <div class="admin-section" id="sec-students">
+    <div class="card">
+        <div class="student-search mb-16" style="display:flex; background:var(--surface2); padding:10px; border-radius:10px;">
+            <span style="margin-right:10px">🔍</span>
+            <input type="text" id="studentSearchInp" placeholder="Search by name or Student ID..." oninput="filterStudents(this.value)" style="background:none; border:none; width:100%;">
+        </div>
+        <table class="data-table">
+            <thead><tr><th>Name</th><th>Student ID</th><th>Role</th><th>Avg Score</th><th>Risk Status</th><th>Action</th></tr></thead>
+            <tbody id="studentsBody"></tbody>
+        </table>
+    </div>
+  </div>
+
+  <div class="admin-section" id="sec-content">
+      <div class="card">
+          <div class="card-title">Adaptive Question Bank</div>
+          <div id="contentList"></div>
+      </div>
+  </div>
+
+</div>
+</div>
+
+<div class="modal-backdrop" id="notifyModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>📬 Send Academic Alert</h3>
+        <button class="modal-close" onclick="closeModal('notifyModal')">✕</button>
+      </div>
+      <div class="form-group mb-16">
+        <label class="form-label">Recipient</label>
+        <input class="form-control" id="notifyTarget" readonly>
+      </div>
+      <div class="form-group mb-20">
+        <label class="form-label">Advisory Message</label>
+        <textarea class="form-control" rows="4" id="notifyMsg">Your recent performance in [Topic] is below the threshold. Please review the AI-recommended remedial materials on your dashboard.</textarea>
+      </div>
+      <button class="btn btn-primary btn-block" onclick="confirmNotify()">Send Notification</button>
+    </div>
+</div>
+
+<div class="modal-backdrop" id="addContentModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>📖 Add Learning Topic</h3>
+        <button class="modal-close" onclick="closeModal('addContentModal')">✕</button>
+      </div>
+      <div class="form-group mb-16">
+        <label class="form-label">Subject</label>
+        <select class="form-control" id="newTopicSubj">
+            <option>Data Structures</option>
+            <option>Algorithms</option>
+            <option>Cyber Security</option>
+        </select>
+      </div>
+      <div class="form-group mb-16">
+        <label class="form-label">Topic Title</label>
+        <input type="text" class="form-control" id="newTopicTitle" placeholder="e.g. Graph Theory">
+      </div>
+      <button class="btn btn-primary btn-block" onclick="saveNewTopic()">Save to Database</button>
+    </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+<script>
+// 1. SECURITY: Role Check
+document.addEventListener('DOMContentLoaded', () => {
+    const user = JSON.parse(localStorage.getItem('sala_current_user'));
+    if (!user || (user.role !== 'admin' && user.role !== 'lecturer')) {
+        alert("Access Denied: Admin privileges required.");
+        window.location.href = 'login.html';
+        return;
+    }
+    // Set UI details
+    document.getElementById('adminName').textContent = user.name;
+    document.getElementById('adminRole').textContent = user.role.toUpperCase();
+    document.getElementById('adminInitials').textContent = user.initials;
+    
+    renderAll();
+});
+
+// 2. DATA: Load from seed-data.js Storage
+function getStudents() {
+    return JSON.parse(localStorage.getItem('sala_registered_users') || '[]').filter(u => u.role === 'student');
+}
+
+function renderAll() {
+    const students = getStudents();
+    renderStudentsTable(students);
+    renderRiskSummary(students);
+    initCharts();
+}
+
+function renderStudentsTable(data) {
+    const tbody = document.getElementById('studentsBody');
+  tbody.innerHTML = data.map(s => {
+    const score = s.avgScore || Math.floor(Math.random() * 40) + 40; // Simulated if missing
+    const risk = score < 50 ? 'High' : score < 70 ? 'Medium' : 'Low';
+    const riskClass = risk === 'High' ? 'risk-high' : risk === 'Medium' ? 'risk-med' : 'risk-low';
+    const safeName = (s.name || '').replace(/'/g, "\\'");
+
+    return `
+      <tr>
+        <td><strong>${s.name}</strong></td>
+        <td><code style="font-size:11px">${s.studentId}</code></td>
+        <td>${s.role}</td>
+        <td><span class="badge ${score < 60 ? 'badge-red' : 'badge-green'}">${score}%</span></td>
+        <td><span class="risk-pill ${riskClass}">${risk}</span></td>
+        <td><button class="btn btn-sm btn-secondary" onclick="openNotify('${safeName}')">Notify</button></td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function renderRiskSummary(students) {
+    const table = document.getElementById('riskSummaryTable');
+    const atRisk = students.filter(s => (s.avgScore || 45) < 60).slice(0, 3);
+  table.innerHTML = atRisk.map(s => {
+    const safeName = (s.name || '').replace(/'/g, "\\'");
+    return `
+    <tr>
+      <td>${s.name}</td>
+      <td>Data Structures</td>
+      <td><span class="text-red">${s.avgScore || 45}%</span></td>
+      <td><button class="btn btn-sm btn-danger" onclick="openNotify('${safeName}')">Alert</button></td>
+    </tr>
+    `;
+  }).join('');
+}
+
+// 3. ACTIONS
+function switchTab(id) {
+    document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.admin-section').forEach(s => s.classList.remove('active'));
+    document.getElementById('tab-' + id).classList.add('active');
+    document.getElementById('sec-' + id).classList.add('active');
+}
+
+function toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('open');
+    document.querySelector('.sidebar-overlay').classList.toggle('active');
+}
+
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function openNotify(name) {
+    document.getElementById('notifyTarget').value = name;
+    openModal('notifyModal');
+}
+
+function confirmNotify() {
+  showToast(`Advisory sent to ${document.getElementById('notifyTarget').value}`, 'success');
+    closeModal('notifyModal');
+}
+
+function handleLogout() {
+    localStorage.removeItem('sala_current_user');
+    window.location.href = 'login.html';
+}
+
+function showToast(msg, type='success') {
+    const container = document.getElementById('toastContainer');
+    const toast = document.createElement('div');
+    toast.className = 'toast show';
+  toast.innerHTML = `<span>${type === 'success' ? '✅' : '💬'}</span> ${msg}`;
+    container.appendChild(toast);
+    setTimeout(() => toast.remove(), 3000);
+}
+// 4. CHARTS
+function initCharts() {
+    new Chart(document.getElementById('classChart'), {
+        type: 'bar',
+        data: { labels: ['DS', 'Algo', 'DB', 'OOP', 'Net', 'OS'], datasets: [{ data: [58, 62, 71, 84, 69, 72], backgroundColor: '#3d5afe' }] }
+    });
+    new Chart(document.getElementById('activityChart'), {
+        type: 'line',
+        data: { labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'], datasets: [{ data: [120, 150, 140, 190, 160], borderColor: '#00bfa6', tension: 0.4 }] }
+    });
+}
+</script>
+</body>
+</html>

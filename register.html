@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SALA – Create Account</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link rel="manifest" href="manifest.json"/>
+<link rel="stylesheet" href="sala.css"/>
+<script src="sala-app.js" defer></script>
+<style>
+:root{
+  --navy:#0f1535;--navy-mid:#1a2050;--blue:#3d5afe;--blue-soft:#5c78ff;
+  --teal:#00bfa6;--purple:#7c4dff;--red:#ff4d6d;--green:#06d6a0;--amber:#ffb703;
+  --surface:#f5f7ff;--card:#fff;--border:#e4e8f7;--muted:#8892b0;
+  --text:#0f1535;--text2:#3d4577;
+  --font-d:'Sora',sans-serif;--font-b:'DM Sans',sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%;font-family:var(--font-b);-webkit-font-smoothing:antialiased}
+body{background:var(--surface);display:flex;align-items:flex-start;justify-content:center;padding:32px 16px 60px}
+
+.page-wrap{width:100%;max-width:900px}
+
+/* Top Bar */
+.top-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:32px}
+.logo{display:flex;align-items:center;gap:12px}
+.logo-icon{width:44px;height:44px;border-radius:13px;background:linear-gradient(135deg,var(--blue),var(--purple));display:flex;align-items:center;justify-content:center;font-size:22px;box-shadow:0 4px 16px rgba(61,90,254,.35)}
+.logo-text{font-family:var(--font-d);font-size:18px;font-weight:800;color:var(--navy)}
+.signin-link{font-size:13.5px;color:var(--muted)}
+.signin-link a{color:var(--blue);font-weight:600;text-decoration:none}
+.signin-link a:hover{text-decoration:underline}
+
+/* Progress Steps */
+.steps-bar{display:flex;align-items:center;gap:0;margin-bottom:36px;background:var(--card);border-radius:14px;padding:20px 28px;border:1.5px solid var(--border);box-shadow:0 2px 8px rgba(15,21,53,.05)}
+.step{display:flex;align-items:center;gap:0;flex:1}
+.step-circle{
+  width:36px;height:36px;border-radius:50%;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:700;font-family:var(--font-d);
+  border:2px solid var(--border);background:var(--surface);color:var(--muted);
+  transition:all .3s;position:relative;z-index:1;
+}
+.step.done .step-circle{background:var(--green);border-color:var(--green);color:#fff}
+.step.active .step-circle{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 0 0 4px rgba(61,90,254,.15)}
+.step-info{margin-left:10px;flex:1}
+.step-info strong{display:block;font-size:12.5px;font-weight:700;color:var(--navy)}
+.step-info span{font-size:11px;color:var(--muted)}
+.step.active .step-info strong{color:var(--blue)}
+.step-connector{width:32px;height:2px;background:var(--border);flex-shrink:0;margin:0 4px}
+.step.done+.step .step-connector,.step.done .step-connector{background:var(--green)}
+
+/* Form Layout */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.form-full{grid-column:1/-1}
+
+/* Section Cards */
+.section-card{background:var(--card);border:1.5px solid var(--border);border-radius:16px;padding:28px;margin-bottom:20px;box-shadow:0 2px 8px rgba(15,21,53,.05)}
+.section-header{display:flex;align-items:center;gap:10px;margin-bottom:22px;padding-bottom:16px;border-bottom:1px solid var(--border)}
+.section-num{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,var(--blue),var(--purple));display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#fff;font-family:var(--font-d)}
+.section-title{font-family:var(--font-d);font-size:15px;font-weight:700;color:var(--navy)}
+.section-desc{font-size:12px;color:var(--muted);margin-top:1px}
+
+/* Form elements */
+.form-group{margin-bottom:0}
+.form-label{display:block;font-size:12.5px;font-weight:600;color:var(--text2);margin-bottom:7px}
+.form-label .req{color:var(--red);margin-left:2px}
+.input-wrap{position:relative}
+.input-icon{position:absolute;left:13px;top:50%;transform:translateY(-50%);font-size:15px;color:var(--muted);pointer-events:none}
+.form-input{
+  width:100%;padding:11px 14px 11px 40px;
+  border:1.5px solid var(--border);border-radius:10px;
+  background:var(--card);font-size:13.5px;font-family:var(--font-b);color:var(--navy);
+  transition:border .18s,box-shadow .18s;
+}
+.form-input.no-icon{padding-left:14px}
+.form-input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(61,90,254,.1);outline:none}
+.form-input::placeholder{color:var(--muted)}
+.form-input.error{border-color:var(--red);box-shadow:0 0 0 3px rgba(255,77,109,.08)}
+.form-hint{font-size:11.5px;color:var(--muted);margin-top:5px;display:flex;align-items:center;gap:4px}
+.form-err{font-size:11.5px;color:var(--red);margin-top:5px;display:none}
+.form-err.show{display:block}
+
+/* Role Selector */
+.role-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:0}
+.role-option{
+  padding:16px 12px;border:1.5px solid var(--border);border-radius:12px;
+  cursor:pointer;text-align:center;transition:all .2s;background:var(--card);
+  position:relative;
+}
+.role-option:hover{border-color:rgba(61,90,254,.35);background:rgba(61,90,254,.03)}
+.role-option.active{border-color:var(--blue);background:rgba(61,90,254,.06)}
+.role-option.active::after{
+  content:'✓';position:absolute;top:8px;right:10px;
+  font-size:12px;font-weight:700;color:var(--blue);
+}
+.role-emoji{font-size:26px;margin-bottom:8px}
+.role-title{font-size:13px;font-weight:700;color:var(--text2)}
+.role-option.active .role-title{color:var(--blue)}
+.role-desc{font-size:11px;color:var(--muted);margin-top:3px;line-height:1.4}
+
+/* Subject Tags */
+.subject-grid{display:flex;flex-wrap:wrap;gap:8px}
+.subject-chip{
+  padding:7px 14px;border-radius:99px;border:1.5px solid var(--border);
+  font-size:12.5px;font-weight:600;cursor:pointer;background:var(--card);
+  color:var(--text2);transition:all .15s;display:flex;align-items:center;gap:6px;
+}
+.subject-chip:hover{border-color:rgba(61,90,254,.3);background:rgba(61,90,254,.04)}
+.subject-chip.active{background:rgba(61,90,254,.08);color:var(--blue);border-color:rgba(61,90,254,.3)}
+.subject-chip.active::before{content:'✓ ';}
+
+/* Password strength */
+.pw-strength{margin-top:8px}
+.pw-bars{display:flex;gap:4px;margin-bottom:4px}
+.pw-bar{flex:1;height:4px;border-radius:99px;background:var(--border);transition:background .3s}
+.pw-bar.weak{background:var(--red)}
+.pw-bar.ok{background:var(--amber)}
+.pw-bar.good{background:var(--green)}
+.pw-label{font-size:11px;color:var(--muted)}
+
+/* Checkbox */
+.check-label{display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-size:13px;color:var(--text2);line-height:1.5}
+.check-label input{margin-top:2px;accent-color:var(--blue);width:15px;height:15px;flex-shrink:0;cursor:pointer}
+.check-label a{color:var(--blue);font-weight:600;text-decoration:none}
+.check-label a:hover{text-decoration:underline}
+
+/* Submit */
+.submit-area{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:8px}
+.btn-back{padding:13px 22px;border:1.5px solid var(--border);border-radius:10px;background:var(--card);font-size:14px;font-weight:600;font-family:var(--font-b);color:var(--text2);cursor:pointer;transition:all .18s}
+.btn-back:hover{border-color:var(--blue);color:var(--blue)}
+.btn-register{
+  flex:1;padding:13px;
+  background:linear-gradient(135deg,var(--blue),var(--blue-soft));
+  color:#fff;border:none;border-radius:10px;
+  font-size:15px;font-weight:700;font-family:var(--font-b);
+  cursor:pointer;transition:all .2s;
+  box-shadow:0 4px 20px rgba(61,90,254,.35);
+  display:flex;align-items:center;justify-content:center;gap:10px;
+}
+.btn-register:hover{transform:translateY(-1px);box-shadow:0 6px 28px rgba(61,90,254,.5)}
+
+/* Photo upload */
+.photo-upload{display:flex;align-items:center;gap:20px}
+.photo-preview{
+  width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--purple));
+  display:flex;align-items:center;justify-content:center;font-size:28px;
+  border:3px solid var(--border);position:relative;overflow:hidden;flex-shrink:0;
+}
+.photo-preview img{width:100%;height:100%;object-fit:cover;display:none}
+.photo-actions{flex:1}
+.photo-actions p{font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.5}
+.btn-upload{padding:9px 16px;border:1.5px solid var(--border);border-radius:8px;background:var(--card);font-size:13px;font-weight:600;cursor:pointer;font-family:var(--font-b);color:var(--text2);transition:all .18s}
+.btn-upload:hover{border-color:var(--blue);color:var(--blue)}
+
+@media(max-width:680px){
+  .form-grid{grid-template-columns:1fr}
+  .form-full{grid-column:1}
+  .role-grid{grid-template-columns:1fr 1fr}
+  body{padding:16px 12px 40px}
+}
+</style>
+</head>
+<body>
+<div class="page-wrap">
+
+  <!-- Top Bar -->
+  <div class="top-bar">
+    <div class="logo">
+      <div class="logo-icon">🎓</div>
+      <span class="logo-text">SALA</span>
+    </div>
+    <span class="signin-link">Already have an account? <a href="login.html">Sign in</a></span>
+  </div>
+
+  <!-- Progress Steps -->
+  <div class="steps-bar">
+    <div class="step active" id="step1">
+      <div class="step-circle" id="sc1">1</div>
+      <div class="step-info"><strong>Your Details</strong><span>Name & contact</span></div>
+    </div>
+    <div class="step-connector"></div>
+    <div class="step" id="step2">
+      <div class="step-circle" id="sc2">2</div>
+      <div class="step-info"><strong>Academic Info</strong><span>Year & subjects</span></div>
+    </div>
+    <div class="step-connector"></div>
+    <div class="step" id="step3">
+      <div class="step-circle" id="sc3">3</div>
+      <div class="step-info"><strong>Security</strong><span>Password & role</span></div>
+    </div>
+    <div class="step-connector"></div>
+    <div class="step" id="step4">
+      <div class="step-circle" id="sc4">✓</div>
+      <div class="step-info"><strong>Done</strong><span>Account ready</span></div>
+    </div>
+  </div>
+
+  <!-- STEP 1 -->
+  <div id="formStep1">
+    <div class="section-card">
+      <div class="section-header">
+        <div class="section-num">1</div>
+        <div><div class="section-title">Personal Information</div><div class="section-desc">Tell us about yourself</div></div>
+      </div>
+
+      <!-- Photo -->
+      <div style="margin-bottom:24px">
+        <label class="form-label">Profile Photo <span style="color:var(--muted);font-weight:400">(optional)</span></label>
+        <div class="photo-upload">
+          <div class="photo-preview" id="photoPreview">👤<img id="photoImg"/></div>
+          <div class="photo-actions">
+            <button class="btn-upload" onclick="document.getElementById('photoFile').click()">📷 Upload Photo</button>
+            <input type="file" id="photoFile" accept="image/*" style="display:none" onchange="previewPhoto(this)"/>
+            <p>JPG, PNG or GIF · Max 2 MB · Helps lecturers identify you</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">First Name <span class="req">*</span></label>
+          <div class="input-wrap">
+            <span class="input-icon">👤</span>
+            <input class="form-input" type="text" id="firstName" placeholder="e.g. Ian"/>
+          </div>
+          <div class="form-err" id="err-firstName">First name is required</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Last Name <span class="req">*</span></label>
+          <div class="input-wrap">
+            <span class="input-icon">👤</span>
+            <input class="form-input" type="text" id="lastName" placeholder="e.g. Muriithi"/>
+          </div>
+          <div class="form-err" id="err-lastName">Last name is required</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email Address <span class="req">*</span></label>
+          <div class="input-wrap">
+            <span class="input-icon">✉️</span>
+            <input class="form-input" type="email" id="email" placeholder="student@university.ac.ke"/>
+          </div>
+          <div class="form-err" id="err-email">Enter a valid email address</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Phone Number <span style="color:var(--muted);font-weight:400">(optional)</span></label>
+          <div class="input-wrap">
+            <span class="input-icon">📱</span>
+            <input class="form-input" type="tel" id="phone" placeholder="+254 7XX XXX XXX"/>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="submit-area">
+      <button class="btn-back" onclick="window.location.href='login.html'">← Back to Login</button>
+      <button class="btn-register" onclick="goStep(2)">Continue to Academic Info →</button>
+    </div>
+  </div>
+
+  <!-- STEP 2 -->
+  <div id="formStep2" style="display:none">
+    <div class="section-card">
+      <div class="section-header">
+        <div class="section-num">2</div>
+        <div><div class="section-title">Academic Information</div><div class="section-desc">This helps us personalize your learning path</div></div>
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Student ID <span class="req">*</span></label>
+          <div class="input-wrap">
+            <span class="input-icon">🆔</span>
+            <input class="form-input" type="text" id="studentId" placeholder="e.g. CT101/G/17497/22"/>
+          </div>
+          <div class="form-hint">📋 From your admission letter</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Programme <span class="req">*</span></label>
+          <select class="form-input no-icon" id="programme" style="padding-left:14px">
+            <option value="">Select your programme…</option>
+            <option>BSc. Software Engineering</option>
+            <option>BSc. Computer Science</option>
+            <option>BSc. Business Information Technology</option>
+            <option>BSc. Computer Systems Engineering</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Academic Year <span class="req">*</span></label>
+          <select class="form-input no-icon" id="year" style="padding-left:14px">
+            <option value="">Select year…</option>
+            <option>Year 1 – Semester 1</option>
+            <option>Year 1 – Semester 2</option>
+            <option>Year 2 – Semester 1</option>
+            <option>Year 2 – Semester 2</option>
+            <option selected>Year 3 – Semester 1</option>
+            <option>Year 3 – Semester 2</option>
+            <option>Year 4 – Semester 1</option>
+            <option>Year 4 – Semester 2</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Learning Pace</label>
+          <select class="form-input no-icon" id="pace" style="padding-left:14px">
+            <option>Self-paced (I study at my own speed)</option>
+            <option>Structured (I prefer scheduled sessions)</option>
+            <option>Intensive (I want maximum challenge)</option>
+          </select>
+        </div>
+        <div class="form-group form-full">
+          <label class="form-label">Current Subjects / Units <span class="req">*</span><span style="color:var(--muted);font-weight:400;margin-left:6px">Select all that apply</span></label>
+          <div class="subject-grid" id="subjectGrid">
+            <div class="subject-chip active" onclick="toggleSubj(this)">💻 Data Structures</div>
+            <div class="subject-chip active" onclick="toggleSubj(this)">⚡ Algorithms</div>
+            <div class="subject-chip" onclick="toggleSubj(this)">🗄️ Database Systems</div>
+            <div class="subject-chip" onclick="toggleSubj(this)">🧩 OOP Programming</div>
+            <div class="subject-chip" onclick="toggleSubj(this)">🌐 Computer Networks</div>
+            <div class="subject-chip" onclick="toggleSubj(this)">💾 Operating Systems</div>
+            <div class="subject-chip" onclick="toggleSubj(this)">📐 Discrete Mathematics</div>
+            <div class="subject-chip" onclick="toggleSubj(this)">📊 Statistics</div>
+            <div class="subject-chip" onclick="toggleSubj(this)">🔒 Cyber Security</div>
+            <div class="subject-chip" onclick="toggleSubj(this)">🤖 Artificial Intelligence</div>
+            <div class="subject-chip" onclick="toggleSubj(this)">📱 Mobile Development</div>
+            <div class="subject-chip" onclick="toggleSubj(this)">☁️ Cloud Computing</div>
+          </div>
+          <div class="form-hint">💡 The AI engine uses these to build your personalized learning path</div>
+        </div>
+      </div>
+    </div>
+    <div class="submit-area">
+      <button class="btn-back" onclick="goStep(1)">← Back</button>
+      <button class="btn-register" onclick="goStep(3)">Continue to Security →</button>
+    </div>
+  </div>
+
+  <!-- STEP 3 -->
+  <div id="formStep3" style="display:none">
+    <div class="section-card">
+      <div class="section-header">
+        <div class="section-num">3</div>
+        <div><div class="section-title">Account Role & Security</div><div class="section-desc">Set your role and create a secure password</div></div>
+      </div>
+
+      <div style="margin-bottom:24px">
+        <label class="form-label">Account Role <span class="req">*</span></label>
+        <div class="role-grid" id="roleGrid">
+          <div class="role-option active" data-role="student" onclick="selectRole(this)">
+            <div class="role-emoji">👨‍🎓</div>
+            <div class="role-title">Student</div>
+            <div class="role-desc">Take quizzes, view recommendations & track progress</div>
+          </div>
+          <div class="role-option" data-role="lecturer" onclick="selectRole(this)">
+            <div class="role-emoji">👨‍🏫</div>
+            <div class="role-title">Lecturer</div>
+            <div class="role-desc">Upload content, view class analytics & manage topics</div>
+          </div>
+          <div class="role-option" data-role="admin" onclick="selectRole(this)">
+            <div class="role-emoji">⚙️</div>
+            <div class="role-title">Admin</div>
+            <div class="role-desc">Full system access, user management & configuration</div>
+          </div>
+        </div>
+        <div class="form-hint">⚠️ Lecturer and Admin roles require approval from the system administrator</div>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Password <span class="req">*</span></label>
+          <div class="input-wrap">
+            <span class="input-icon">🔒</span>
+            <input class="form-input" type="password" id="password" placeholder="Min. 8 characters" oninput="checkStrength(this.value)"/>
+            <button class="input-toggle" onclick="togglePw('password',this)" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:15px;color:var(--muted)">👁️</button>
+          </div>
+          <div class="pw-strength">
+            <div class="pw-bars">
+              <div class="pw-bar" id="bar1"></div>
+              <div class="pw-bar" id="bar2"></div>
+              <div class="pw-bar" id="bar3"></div>
+              <div class="pw-bar" id="bar4"></div>
+            </div>
+            <div class="pw-label" id="pwLabel">Enter a password</div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Confirm Password <span class="req">*</span></label>
+          <div class="input-wrap">
+            <span class="input-icon">🔒</span>
+            <input class="form-input" type="password" id="confirmPw" placeholder="Re-enter your password"/>
+          </div>
+          <div class="form-err" id="err-pw">Passwords do not match</div>
+        </div>
+      </div>
+
+      <div style="margin-top:20px;display:flex;flex-direction:column;gap:12px">
+        <label class="check-label">
+          <input type="checkbox" id="agree" checked/>
+          I agree to SALA's <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>
+        </label>
+        <label class="check-label">
+          <input type="checkbox" id="newsletter" checked/>
+          Send me study tips and platform updates via email
+        </label>
+      </div>
+    </div>
+
+    <div class="submit-area">
+      <button class="btn-back" onclick="goStep(2)">← Back</button>
+      <button class="btn-register" onclick="doRegister()">🎉 Create My Account</button>
+    </div>
+  </div>
+
+</div>
+
+<div id="toastEl" style="position:fixed;bottom:24px;right:24px;background:#0f1535;color:#fff;padding:14px 18px;border-radius:12px;font-size:13.5px;font-weight:500;box-shadow:0 8px 32px rgba(0,0,0,.25);transform:translateY(80px);opacity:0;transition:all .35s cubic-bezier(.34,1.56,.64,1);z-index:9999;max-width:320px"></div>
+
+<script>
+let currentStep = 1;
+let selectedRole = 'student';
+
+function goStep(n) {
+  if (n > currentStep && !validateStep(currentStep)) return;
+  document.getElementById('formStep'+currentStep).style.display = 'none';
+  document.getElementById('formStep'+n).style.display = 'block';
+
+  // Update step indicators
+  for(let i=1;i<=4;i++){
+    const s=document.getElementById('step'+i);
+    const c=document.getElementById('sc'+i);
+    s.classList.remove('active','done');
+    if(i<n){s.classList.add('done');c.textContent='✓'}
+    else if(i===n){s.classList.add('active');c.textContent=i}
+    else{c.textContent=i}
+  }
+  currentStep = n;
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function validateStep(n) {
+  let ok = true;
+  if(n===1){
+    const fn=document.getElementById('firstName').value.trim();
+    const ln=document.getElementById('lastName').value.trim();
+    const em=document.getElementById('email').value.trim();
+    const ee=document.getElementById('err-email');
+    const ef=document.getElementById('err-firstName');
+    const el=document.getElementById('err-lastName');
+    ef.classList.toggle('show',!fn); if(!fn)ok=false;
+    el.classList.toggle('show',!ln); if(!ln)ok=false;
+    const validEmail=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em);
+    ee.classList.toggle('show',!validEmail); if(!validEmail)ok=false;
+  }
+  if(n===3){
+    const pw=document.getElementById('password').value;
+    const cp=document.getElementById('confirmPw').value;
+    const er=document.getElementById('err-pw');
+    if(pw!==cp||pw.length<8){er.classList.add('show');ok=false;}
+    else er.classList.remove('show');
+    if(!document.getElementById('agree').checked){showToast('⚠️ Please accept the terms to continue');ok=false;}
+  }
+  return ok;
+}
+
+function selectRole(el) {
+  document.querySelectorAll('.role-option').forEach(r=>r.classList.remove('active'));
+  el.classList.add('active');
+  selectedRole=el.dataset.role;
+}
+
+function toggleSubj(el){el.classList.toggle('active')}
+
+function checkStrength(pw) {
+  const bars=[1,2,3,4].map(i=>document.getElementById('bar'+i));
+  const lbl=document.getElementById('pwLabel');
+  bars.forEach(b=>{b.className='pw-bar'});
+  if(!pw){lbl.textContent='Enter a password';return}
+  let score=0;
+  if(pw.length>=8)score++;
+  if(/[A-Z]/.test(pw)&&/[a-z]/.test(pw))score++;
+  if(/\d/.test(pw))score++;
+  if(/[^A-Za-z0-9]/.test(pw))score++;
+  const cls=['weak','ok','ok','good'];
+  const labels=['Weak – too short','Fair – add numbers','Good – add symbols','Strong ✓'];
+  for(let i=0;i<score;i++){bars[i].classList.add(cls[i])}
+  lbl.textContent=labels[Math.max(0,score-1)];
+  lbl.style.color=score<=1?'var(--red)':score<=2?'var(--amber)':'var(--green)';
+}
+
+function togglePw(id,btn){
+  const inp=document.getElementById(id);
+  inp.type=inp.type==='password'?'text':'password';
+  btn.textContent=inp.type==='password'?'👁️':'🙈';
+}
+
+function previewPhoto(input){
+  if(!input.files||!input.files[0])return;
+  const r=new FileReader();
+  r.onload=e=>{
+    const img=document.getElementById('photoImg');
+    img.src=e.target.result; img.style.display='block';
+    document.getElementById('photoPreview').querySelector(':not(img)').style.display='none';
+  };
+  r.readAsDataURL(input.files[0]);
+}
+
+function doRegister() {
+  if(!validateStep(3))return;
+  const btn=document.querySelector('.btn-register');
+  btn.textContent='Creating account…'; btn.style.opacity='.8'; btn.style.pointerEvents='none';
+  setTimeout(()=>{
+    showToast('🎉 Account created! Redirecting to dashboard…');
+    setTimeout(()=>window.location.href='dashboard.html',1400);
+  },1600);
+}
+
+function showToast(msg){
+  const t=document.getElementById('toastEl');
+  t.textContent=msg;t.style.transform='translateY(0)';t.style.opacity='1';
+  setTimeout(()=>{t.style.transform='translateY(80px)';t.style.opacity='0'},3500);
+}
+</script>
+</body>
+</html>

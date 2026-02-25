@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SALA – Analytics</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="sala.css"/>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="sala-app.js" defer></script>
+<script src="sala-ai-engine.js"></script>
+</head>
+<body>
+<div class="sidebar-overlay" onclick="toggleSidebar()"></div>
+<div class="sidebar">
+  <div class="sidebar-brand"><div class="brand-icon">🎓</div><div class="brand-text"><h2>SALA</h2><p>Adaptive Learning</p></div></div>
+  <div class="sidebar-user"><div class="user-ava">IM</div><div class="user-info"><strong>Ian Muriithi</strong><span>Student · Year 3</span></div></div>
+  <nav class="sidebar-nav">
+    <div class="nav-item" onclick="location.href='dashboard.html'"><span class="nav-icon">📊</span><span>Dashboard</span></div>
+    <div class="nav-item" onclick="location.href='subjects.html'"><span class="nav-icon">📚</span><span>My Subjects</span></div>
+    <div class="nav-item" onclick="location.href='quiz.html'"><span class="nav-icon">🧠</span><span>Take a Quiz</span></div>
+    <div class="nav-item" onclick="location.href='recommendations.html'"><span class="nav-icon">✨</span><span>AI Recommendations</span></div>
+    <div class="nav-item active"><span class="nav-icon">📈</span><span>Analytics</span></div>
+    <div class="nav-section-label">Admin</div>
+    <div class="nav-item" onclick="location.href='admin.html'"><span class="nav-icon">⚙️</span><span>Admin Panel</span></div>
+  </nav>
+</div>
+
+<div class="topbar">
+  <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+  <span class="topbar-title">Analytics</span>
+  <div class="topbar-spacer"></div>
+  <button class="btn btn-sm btn-secondary">Download Report</button>
+</div>
+
+<div class="main-wrap">
+<div class="page-body">
+
+  <div class="card mb-24">
+    <div class="card-title"><i class="fa-solid fa-chart-line"></i>Learning Velocity (Score vs Time)</div>
+    <canvas id="velocityChart" height="100"></canvas>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title"><i class="fa-solid fa-chart-pie"></i>Study Time Distribution</div>
+      <canvas id="timeChart" height="200"></canvas>
+    </div>
+    
+    <div class="card">
+      <div class="card-title"><i class="fa-solid fa-laptop-code"></i> Subject Breakdown</div>
+      <table class="data-table">
+        <thead><tr><th>Subject</th><th>Quizzes</th><th>Avg</th></tr></thead>
+        <tbody>
+          <tr><td>OOP</td><td>12</td><td><span class="badge badge-green">88%</span></td></tr>
+          <tr><td>Networks</td><td>10</td><td><span class="badge badge-teal">74%</span></td></tr>
+          <tr><td>Databases</td><td>8</td><td><span class="badge badge-amber">67%</span></td></tr>
+          <tr><td>Algorithms</td><td>15</td><td><span class="badge badge-amber">61%</span></td></tr>
+          <tr><td>Data Structures</td><td>18</td><td><span class="badge badge-red">52%</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<script>
+// Velocity Chart
+new Chart(document.getElementById('velocityChart'), {
+  type: 'line',
+  data: {
+    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+    datasets: [{
+      label: 'Average Score',
+      data: [45, 52, 58, 62, 70, 73],
+      borderColor: '#3d5afe',
+      backgroundColor: 'rgba(61,90,254,0.1)',
+      fill: true,
+      tension: 0.4
+    }]
+  },
+  options: {
+    scales: { y: { beginAtZero: true, max: 100 } },
+    plugins: { legend: { display: false } }
+  }
+});
+
+// Time Chart
+new Chart(document.getElementById('timeChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Quizzes', 'Reading', 'Reviewing'],
+    datasets: [{
+      data: [40, 35, 25],
+      backgroundColor: ['#3d5afe', '#00bfa6', '#ffb703']
+    }]
+  }
+});
+</script>
+</body>
+</html>

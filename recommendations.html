@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>SALA – AI Plan</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="sala.css"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" integrity="sha512-Evv84Mr4kqVGRNSgIGL/F/aIDqQb7xQ2vcrdIwxfjThSH8CSR7PBEakCr51Ck+w+/U6swU2Im1vVX0SVk9ABhg==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="sala-app.js" defer></script>
+<script src="sala-ai-engine.js"></script>
+</head>
+<body>
+
+<div class="sidebar-overlay" onclick="toggleSidebar()"></div>
+<div class="sidebar">
+  <div class="sidebar-brand"><div class="brand-icon">🎓</div><div class="brand-text"><h2>SALA</h2><p>Adaptive Learning</p></div></div>
+  <div class="sidebar-user"><div class="user-ava">IM</div><div class="user-info"><strong>Ian Muriithi</strong><span>Student · Year 3</span></div></div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Main Menu</div>
+    <div class="nav-item" onclick="location.href='dashboard.html'"><span class="nav-icon">📊</span><span>Dashboard</span></div>
+    <div class="nav-item" onclick="location.href='subjects.html'"><span class="nav-icon">📚</span><span>My Subjects</span></div>
+    <div class="nav-item" onclick="location.href='quiz.html'"><span class="nav-icon">🧠</span><span>Take a Quiz</span></div>
+    <div class="nav-item active"><span class="nav-icon">✨</span><span>AI Recommendations</span></div>
+    <div class="nav-item" onclick="location.href='analytics.html'"><span class="nav-icon">📈</span><span>Analytics</span></div>
+    <div class="nav-section-label">Admin</div>
+    <div class="nav-item" onclick="location.href='admin.html'"><span class="nav-icon">⚙️</span><span>Admin Panel</span></div>
+  </nav>
+  <div class="sidebar-footer"><button class="logout-btn" onclick="location.href='login.html'"><span><i class="fa-solid fa-arrow-right-to-bracket"></i></span><span>Logout</span></button></div>
+</div>
+
+<div class="topbar">
+  <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+  <span class="topbar-title">AI Study Plan</span><span class="topbar-sub">/ Personalized Resources</span>
+  <div class="topbar-spacer"></div>
+  <button class="topbar-icon-btn"><i class="fa-regular fa-bell"></i></button>
+</div>
+
+<div class="main-wrap">
+<div class="page-body">
+
+  <div class="page-header">
+    <h1><i class="fa-brands fa-hubspot"></i>Your Adaptive Plan</h1>
+    <p>The AI engine has analyzed your last 5 quizzes and identified these priority focus areas.</p>
+  </div>
+
+  <div class="card mb-24" style="background:linear-gradient(135deg,var(--navy),var(--navy-mid));border:none;color:white">
+    <div style="display:flex;gap:20px;align-items:flex-start">
+      <div style="font-size:32px;background:rgba(255,255,255,.1);width:60px;height:60px;border-radius:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0"><i class="fa-solid fa-carrot"></i></div>
+      <div>
+        <h3 style="font-family:var(--font-display);font-size:18px;margin-bottom:6px">AI Insight: Focus on Data Structures</h3>
+        <p style="font-size:14px;opacity:.8;line-height:1.6;max-width:600px">
+          You are performing well in <strong>OOP</strong> and <strong>Networks</strong> (>75%), but your scores in <strong>Binary Trees</strong> and <strong>Linked Lists</strong> have dropped below 50%. I've adjusted your difficulty to "Medium" and curated these resources for you.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div>
+      <h3 style="font-size:16px;font-weight:700;margin-bottom:16px;color:var(--navy)">🔥 Priority Actions (High Impact)</h3>
+      <div id="priorityList"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📉 Knowledge Gaps</div>
+      <canvas id="gapChart" height="200"></canvas>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <h3 style="font-size:16px;font-weight:700;margin-bottom:16px;color:var(--navy)">📚 Curated Resources</h3>
+  <div class="grid-3" id="resourceGrid"></div>
+
+</div>
+</div>
+
+<script>
+const priorities = [
+  {title:'Review Binary Search Trees', type:'Video Lesson', time:'8 min', tag:'Urgent', color:'var(--red)'},
+  {title:'Practice Linked List Reversal', type:'Interactive Drill', time:'15 min', tag:'Recommended', color:'var(--amber)'},
+  {title:'Read: Normalisation (1NF-3NF)', type:'PDF Guide', time:'10 min', tag:'Refresh', color:'var(--teal)'}
+];
+const resources = [
+  {title:'Binary Search Trees Explained', type:'Video Lesson', author: 'GeeksforGeeks', time:'8 min', link:'https://www.geeksforgeeks.org/videos/binary-search-tree-introduction//', sub: 'Data Structures'},
+  {title:'Linked List Practice Problems', type:'Interactive Drill', author: 'Prof. Mwangi', time:'15 min', link:'#' , sub: 'Data Structures'},
+  {title:'Polymorphism in Java', type:'Code', author: 'Oracle Docs', time:'10 min', link:'https://docs.oracle.com/javase/tutorial/java/IandI/polymorphism.html#:~:text=The%20following%20is%20the%20output,features%20in%20the%20Java%20language.', sub: 'OOP'},
+  {title:'TCP/IP Handshake ', type:'Video Lesson', author: 'Youtube', time:'20 min', link:'https://www.youtube.com/watch?v=k7cgyExzUAE' , sub: 'Networks'},
+  {title:'Time Complexity Analysis', type:'Article', author: 'SALA Library', time:'8 min', link:'#' , sub: 'Algorithms'},
+  {title:'Normalisation (1NF-3NF)', type:'PDF Guide', author: 'FreeCodeCamp', time:'18 min', link:'https://www.freecodecamp.org/news/database-normalization-1nf-2nf-3nf-table-examples/' , sub: 'Databases'}
+];
+// Render using AI recommendations (BKT + SM-2). Falls back to demo data when unavailable.
+async function loadRecommendations(){
+  const studentId = (window.salaAuth?.currentUser && window.currentUser.uid) ? window.currentUser.uid : (window.currentUserId || 'anon');
+  const subject = 'ds';
+
+  let recs = null;
+  try{
+    console.debug('Requesting recommendations for', studentId, subject);
+    if(window.salaAI && typeof window.salaAI.generateRecommendation === 'function'){
+      const maybe = window.salaAI.generateRecommendation(studentId, subject);
+      recs = maybe instanceof Promise ? await maybe : maybe;
+      console.debug('AI recommendations:', recs);
+    } else {
+      console.warn('salaAI.generateRecommendation not available');
+    }
+  }catch(err){console.error('Failed to fetch AI recommendations',err);}
+
+  // Normalize and fallback
+  if(!recs) recs = {};
+
+  // support multiple possible shapes returned by engine
+  const weakSkills = (recs.weakSkills || recs.weak_skills || recs.bktWeak || recs.weak || []);
+  const dueReviews  = (recs.dueReviews || recs.due_reviews || recs.spaced || recs.due || []);
+
+  // If still empty, show demo items so page is not blank
+  const hasWeak = Array.isArray(weakSkills) && weakSkills.length>0;
+  const hasDue  = Array.isArray(dueReviews) && dueReviews.length>0;
+
+  const fallbackWeak = [ {name:'Binary Trees', score:45},{name:'Linked Lists', score:40} ];
+  const fallbackDue  = [ {concept:'Binary Search Trees', type:'Review', estTime:'8 min'} ];
+
+  const wsList = hasWeak ? weakSkills : fallbackWeak;
+  const dueList = hasDue ? dueReviews : fallbackDue;
+
+  // Build priorities data
+  const prioritiesData = wsList.map(ws => {
+    if(typeof ws === 'string') return {title: ws, type: 'Review', time: '10 min', color:'var(--amber)', score:0};
+    return {
+      title: ws.name || ws.skill || ws.concept || ws.label || 'Topic',
+      type: ws.type || 'Targeted Review',
+      time: ws.estTime || ws.time || '10 min',
+      color: (ws.score!=null && ws.score<50)?'var(--red)':'var(--amber)',
+      score: (ws.score!=null? ws.score : (ws.prob!=null? Math.round(ws.prob*100) : 0))
+    };
+  });
+
+  if(prioritiesData.length===0){
+    document.getElementById('priorityList').innerHTML = '<div class="card mb-16" style="padding:16px;color:var(--muted)">No priority actions identified right now.</div>';
+  } else {
+    document.getElementById('priorityList').innerHTML = prioritiesData.map(p => `
+      <div class="card mb-16" style="padding:16px;display:flex;gap:16px;align-items:center;justify-content:space-between;border-left:4px solid ${p.color}">
+        <div>
+          <div style="font-weight:700;color:var(--navy);">${p.title}</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:2px">${p.type} · <i class="fa-regular fa-clock"></i> ${p.time}</div>
+        </div>
+        <div>
+          <button class="btn btn-sm btn-secondary" onclick="startStudy('${encodeURIComponent(p.title)}')">Start</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // Render dueReviews as resources
+  if(dueList.length===0){
+    document.getElementById('resourceGrid').innerHTML = '<div style="color:var(--muted)">No scheduled reviews.</div>';
+  } else {
+    document.getElementById('resourceGrid').innerHTML = dueList.map(item => {
+      const title = item.concept || item.title || item.name || item.label || 'Review Item';
+      const kind = item.type || 'Review';
+      const author = item.source || item.author || 'SALA AI';
+      const est = item.estTime || item.time || '10 min';
+      const link = item.link || item.url || '#';
+      return `
+        <div class="resource-card">
+          <div class="resource-tag">${kind}</div>
+          <h4 class="resource-title">${title}</h4>
+          <p class="resource-type">By ${author} · ${est}</p>
+          <button class="resource-btn" onclick="location.href='${link}'">View Resource</button>
+        </div>
+      `;
+    }).join('');
+  }
+
+  // Gap chart (visualize weakSkills scores)
+  try{
+    const labels = wsList.map(w => (typeof w==='string'? w : (w.name || w.skill || w.concept || w.label || '')));
+    const dataVals = wsList.map(w => (typeof w==='string'? 0 : (w.score || w.avg || (w.prob? Math.round(w.prob*100):0))));
+    const colors = wsList.map(w => ((w.score||0) < 50 ? 'var(--red)' : 'var(--green)'));
+
+    const canvas = document.getElementById('gapChart');
+    if(!canvas) throw new Error('gapChart canvas missing');
+    const ctx1 = canvas.getContext('2d');
+    if(window._gapChartInstance) window._gapChartInstance.destroy();
+    window._gapChartInstance = new Chart(ctx1, {
+      type: 'bar',
+      data: {
+        labels: labels.length ? labels : ['No data'],
+        datasets: [{ label: 'Average Score (%)', data: dataVals.length ? dataVals : [0], backgroundColor: colors.length ? colors : ['var(--amber)'] }]
+      },
+      options: { scales: {y: {beginAtZero: true, max: 100}}, plugins: {legend: {display: false}} }
+    });
+  }catch(chartErr){
+    console.warn('Could not render gap chart', chartErr);
+    const canvas = document.getElementById('gapChart');
+    if(canvas && canvas.parentElement) canvas.parentElement.innerHTML = '<div style="padding:16px;color:var(--muted)">Gap chart unavailable</div>';
+  }
+}
+
+function startStudy(topic){
+  showToast('Opening study session for '+decodeURIComponent(topic));
+  // Integrate with study flow / quiz start if desired
+}
+
+loadRecommendations();
+</script>
+</body>
+</html>
